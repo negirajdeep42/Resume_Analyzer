@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Compare your resume with a job description and discover matching skills, missing skills and what to learn next.">
+    <title>AI Career Skill Gap Analyzer</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Skip link: lets keyboard users jump straight to the main content -->
+    <a class="skip-link" href="#main">Skip to main content</a>
+
+    <!-- ============================ HEADER / NAVIGATION ============================ -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="#home" aria-label="AI Career Skill Gap Analyzer home">
+                <span class="brand-logo" aria-hidden="true">SG</span>
+                <span class="brand-name">Skill Gap <strong>Analyzer</strong></span>
+            </a>
+
+            <button class="nav-toggle" id="nav-toggle" type="button"
+                    aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation menu">
+                <span class="nav-toggle-bar" aria-hidden="true"></span>
+                <span class="nav-toggle-bar" aria-hidden="true"></span>
+                <span class="nav-toggle-bar" aria-hidden="true"></span>
+            </button>
+
+            <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+                <ul class="nav-list">
+                    <li><a class="nav-link" href="#how-it-works">How it works</a></li>
+                    <li><a class="nav-link" href="#analyze">Analyze</a></li>
+                    <li><a class="nav-link" href="#scoring">Scoring</a></li>
+                    <li><a class="nav-link nav-cta" href="#analyze">Get started</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main">
+        <!-- ================================ HERO ================================ -->
+        <section class="hero" id="home" aria-labelledby="hero-title">
+            <div class="container hero-inner">
+                <p class="eyebrow">AI-powered career insights</p>
+                <h1 class="hero-title" id="hero-title">
+                    Find the gap between your resume and your <span class="accent-text">dream job</span>
+                </h1>
+                <p class="hero-text">
+                    Paste your resume and a job description. Our analyzer extracts the skills from both,
+                    uses a sentence-transformer AI model to compare them semantically, and shows you
+                    exactly what matches, what is missing and what to learn next.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary btn-lg" href="#analyze">Analyze my resume</a>
+                    <a class="btn btn-ghost btn-lg" href="#how-it-works">See how it works</a>
+                </div>
+                <ul class="hero-facts" aria-label="Key facts">
+                    <li>Runs locally, no sign-up</li>
+                    <li>Explainable score</li>
+                    <li>120+ skills in 7 categories</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ============================ HOW IT WORKS ============================ -->
+        <section class="section" id="how-it-works" aria-labelledby="how-title">
+            <div class="container">
+                <header class="section-header">
+                    <h2 class="section-title" id="how-title">How the analyzer works</h2>
+                    <p class="section-subtitle">Four steps, from raw text to an actionable skill plan.</p>
+                </header>
+
+                <ol class="steps">
+                    <li class="step-card">
+                        <span class="step-number" aria-hidden="true">1</span>
+                        <h3 class="step-title">Paste your text</h3>
+                        <p>Add your resume and the job description you are interested in.</p>
+                    </li>
+                    <li class="step-card">
+                        <span class="step-number" aria-hidden="true">2</span>
+                        <h3 class="step-title">Extract skills</h3>
+                        <p>A curated dictionary detects languages, frameworks, databases, cloud, AI/ML and tools.</p>
+                    </li>
+                    <li class="step-card">
+                        <span class="step-number" aria-hidden="true">3</span>
+                        <h3 class="step-title">Compare with AI</h3>
+                        <p>The all-MiniLM-L6-v2 model finds related skills and measures how well your experience covers the job.</p>
+                    </li>
+                    <li class="step-card">
+                        <span class="step-number" aria-hidden="true">4</span>
+                        <h3 class="step-title">Get your plan</h3>
+                        <p>See your match score, skill gaps and prioritised recommendations.</p>
+                    </li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- ============================ ANALYSIS FORM ============================ -->
+        <section class="section section-alt" id="analyze" aria-labelledby="analyze-title">
+            <div class="container">
+                <header class="section-header">
+                    <h2 class="section-title" id="analyze-title">Analyze your skill gap</h2>
+                    <p class="section-subtitle">
+                        Paste plain text below. Each field needs at least 50 characters.
+                    </p>
+                </header>
+
+                <!-- Sample data buttons help with demonstrations -->
+                <div class="sample-bar" role="group" aria-label="Load sample data">
+                    <span class="sample-label">Try a sample:</span>
+                    <button class="btn btn-chip" type="button" data-sample="strong">Strong match</button>
+                    <button class="btn btn-chip" type="button" data-sample="partial">Partial match</button>
+                    <button class="btn btn-chip" type="button" data-sample="weak">Weak match</button>
+                </div>
+
+                <!-- novalidate: we show our own, friendlier validation messages in JavaScript -->
+                <form class="analyze-form" id="analyze-form" novalidate>
+                    <div class="input-grid">
+                        <!-- Left panel: resume -->
+                        <div class="input-panel">
+                            <div class="input-panel-header">
+                                <label class="input-label" for="resume-input">Your resume</label>
+                                <span class="char-count" id="resume-count" aria-live="polite">0 / 20,000</span>
+                            </div>
+                            <textarea class="text-input" id="resume-input" name="resume"
+                                      rows="14" maxlength="20000" data-min-length="50" required
+                                      aria-describedby="resume-hint resume-error"
+                                      placeholder="Paste your resume here, e.g.&#10;&#10;Skills: Python, Flask, SQL, Git&#10;Experience: Built a REST API with Flask and MySQL..."></textarea>
+                            <p class="input-hint" id="resume-hint">Include your skills, projects and experience.</p>
+                            <p class="input-error" id="resume-error" role="alert"></p>
+                        </div>
+
+                        <!-- Right panel: job description -->
+                        <div class="input-panel">
+                            <div class="input-panel-header">
+                                <label class="input-label" for="job-input">Job description</label>
+                                <span class="char-count" id="job-count" aria-live="polite">0 / 20,000</span>
+                            </div>
+                            <textarea class="text-input" id="job-input" name="job_description"
+                                      rows="14" maxlength="20000" data-min-length="50" required
+                                      aria-describedby="job-hint job-error"
+                                      placeholder="Paste the job description here, e.g.&#10;&#10;Requirements: Python, PostgreSQL, Docker, REST APIs...&#10;Nice to have: Kubernetes"></textarea>
+                            <p class="input-hint" id="job-hint">Include the requirements and responsibilities sections.</p>
+                            <p class="input-error" id="job-error" role="alert"></p>
+                        </div>
+                    </div>
+
+                    <!-- Form-level error (e.g. server unreachable) -->
+                    <div class="alert alert-error" id="form-error" role="alert" hidden></div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-ghost" id="clear-button" type="reset">Clear</button>
+                        <button class="btn btn-primary btn-lg" id="analyze-button" type="submit">
+                            <span class="spinner" aria-hidden="true"></span>
+                            <span class="button-label">Analyze</span>
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Loading state shown while the AI analysis runs -->
+                <div class="loading-panel" id="loading-panel" role="status" aria-live="polite" hidden>
+                    <span class="spinner spinner-lg" aria-hidden="true"></span>
+                    <p class="loading-text">Analyzing your resume with the AI model&hellip;</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================ RESULTS DASHBOARD ============================ -->
+        <!-- Hidden until an analysis completes; filled in by static/js/app.js -->
+        <section class="section" id="results" aria-labelledby="results-title" hidden>
+            <div class="container">
+                <header class="section-header section-header-row">
+                    <div>
+                        <h2 class="section-title" id="results-title">Your analysis</h2>
+                        <p class="section-subtitle">Results are computed fresh from the text you submitted.</p>
+                    </div>
+                    <span class="mode-badge" id="mode-badge"></span>
+                </header>
+
+                <!-- Warnings, e.g. keyword fallback mode -->
+                <div class="alert alert-warning" id="results-warnings" role="status" hidden></div>
+
+                <div class="dashboard-grid">
+                    <!-- Overall score -->
+                    <article class="card card-score" aria-labelledby="score-title">
+                        <h3 class="card-title" id="score-title">Overall match</h3>
+                        <div class="score-ring" role="img" id="score-ring" aria-label="Match score">
+                            <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                                <circle class="ring-track" cx="60" cy="60" r="52"></circle>
+                                <circle class="ring-fill" id="ring-fill" cx="60" cy="60" r="52"></circle>
+                            </svg>
+                            <span class="score-value"><span id="score-value">0</span><span class="score-unit">%</span></span>
+                        </div>
+                        <p class="match-level" id="match-level"></p>
+
+                        <!-- Score breakdown: the two parts of the formula -->
+                        <dl class="breakdown">
+                            <div class="breakdown-row">
+                                <dt>Skill coverage <span class="weight">(70%)</span></dt>
+                                <dd>
+                                    <span class="breakdown-value"><span id="coverage-value">0</span>%</span>
+                                    <span class="bar" aria-hidden="true"><span class="bar-fill" id="coverage-bar"></span></span>
+                                </dd>
+                            </div>
+                            <div class="breakdown-row">
+                                <dt>Context similarity <span class="weight">(30%)</span></dt>
+                                <dd>
+                                    <span class="breakdown-value"><span id="context-value">0</span>%</span>
+                                    <span class="bar" aria-hidden="true"><span class="bar-fill" id="context-bar"></span></span>
+                                </dd>
+                            </div>
+                        </dl>
+                    </article>
+
+                    <!-- Summary -->
+                    <article class="card card-summary" aria-labelledby="summary-title">
+                        <h3 class="card-title" id="summary-title">Summary</h3>
+                        <p class="summary-text" id="analysis-summary"></p>
+                        <ul class="stat-list">
+                            <li class="stat stat-match"><span class="stat-number" id="stat-matching">0</span> matching</li>
+                            <li class="stat stat-related"><span class="stat-number" id="stat-related">0</span> related</li>
+                            <li class="stat stat-missing"><span class="stat-number" id="stat-missing">0</span> missing</li>
+                        </ul>
+                    </article>
+
+                    <!-- Matching skills -->
+                    <article class="card" aria-labelledby="matching-title">
+                        <h3 class="card-title" id="matching-title">Matching skills</h3>
+                        <ul class="tag-list" id="matching-skills"></ul>
+                    </article>
+
+                    <!-- Missing skills (plus related skills that count for partial credit) -->
+                    <article class="card" aria-labelledby="missing-title">
+                        <h3 class="card-title" id="missing-title">Missing skills</h3>
+                        <ul class="tag-list" id="missing-skills"></ul>
+                        <h4 class="card-subtitle" id="related-title" hidden>Related skills (partial credit)</h4>
+                        <ul class="related-list" id="related-skills" aria-labelledby="related-title"></ul>
+                    </article>
+
+                    <!-- Resume skills grouped by category -->
+                    <article class="card" aria-labelledby="resume-skills-title">
+                        <h3 class="card-title" id="resume-skills-title">Skills found in your resume</h3>
+                        <div class="category-groups" id="resume-skills"></div>
+                    </article>
+
+                    <!-- Job requirements with status and priority -->
+                    <article class="card card-wide" aria-labelledby="required-title">
+                        <h3 class="card-title" id="required-title">Skills required by the job</h3>
+                        <div class="table-wrapper">
+                            <table class="skills-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Skill</th>
+                                        <th scope="col">Category</th>
+                                        <th scope="col">Priority</th>
+                                        <th scope="col">Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="required-skills"></tbody>
+                            </table>
+                        </div>
+                    </article>
+
+                    <!-- Recommendations -->
+                    <article class="card card-full" aria-labelledby="recommendations-title">
+                        <h3 class="card-title" id="recommendations-title">Recommended skills to learn</h3>
+                        <ol class="recommendation-list" id="recommendations"></ol>
+                    </article>
+                </div>
+
+                <p class="disclaimer">
+                    This score measures how closely the text of your resume matches the job description.
+                    It does not measure your actual proficiency and is not a prediction of hiring outcomes.
+                </p>
+
+                <div class="results-actions">
+                    <a class="btn btn-ghost" href="#analyze">Edit and analyze again</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================ SCORING EXPLANATION ============================ -->
+        <section class="section section-alt" id="scoring" aria-labelledby="scoring-title">
+            <div class="container">
+                <header class="section-header">
+                    <h2 class="section-title" id="scoring-title">How the score is calculated</h2>
+                    <p class="section-subtitle">Every number in the dashboard can be traced back to this formula.</p>
+                </header>
+
+                <div class="formula-box">
+                    <code>Match % = 100 &times; (0.70 &times; Skill coverage + 0.30 &times; Context similarity)</code>
+                </div>
+
+                <div class="info-grid">
+                    <article class="info-card">
+                        <h3>Skill coverage (70%)</h3>
+                        <p>
+                            Each skill the job mentions earns full credit if it is in your resume and half credit
+                            if you have a closely related skill (for example MySQL for a PostgreSQL role).
+                            "Nice to have" skills count half as much as required ones.
+                        </p>
+                    </article>
+                    <article class="info-card">
+                        <h3>Context similarity (30%)</h3>
+                        <p>
+                            The AI model turns every sentence into a vector of numbers that captures its meaning,
+                            then checks how well each job requirement is covered by a sentence in your resume.
+                        </p>
+                    </article>
+                    <article class="info-card">
+                        <h3>What it does not mean</h3>
+                        <p>
+                            The score compares text, not ability. It cannot judge how well you know a skill
+                            and is not a hiring probability. Use it as a guide for improving your profile.
+                        </p>
+                    </article>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================================ FOOTER ================================ -->
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <p>AI Career Skill Gap Analyzer &middot; Academic team project</p>
+            <p class="footer-tech">Built with HTML, CSS, JavaScript, Flask and Sentence Transformers</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
